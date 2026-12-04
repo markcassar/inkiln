@@ -14,45 +14,6 @@
 <p>Inkiln gives you a handful of random nouns and verbs, and a page to write a poem from them. Swap a word you don't like, draw a fresh set, save the poems you want to keep and share the ones you like best.</p>
 <p>Coming soon to the App Store for iPhone and iPad. Free for 7 days, then one fresh set of words a day, or a one-time $2.99 unlock for unlimited words. No subscription, no ads, no account.</p>
 
-<div class="box" id="rescue" hidden>
-  <p><strong>You have <span id="count"></span> saved from the old web version of Inkiln.</strong> Download them as a text file; the app imports it from My poems › ⋯ › Import.</p>
-  <button id="withWords" type="button">Download poems with their words</button>
-  <button id="plain" class="ghost" type="button">Poems only</button>
-  <p class="small" id="msg"></p>
-</div>
-<p class="small" id="none" hidden></p>
 <nav><a href="./">Inkiln</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></nav>
 </main>
-<script>
-// Reads the poems the old web app saved in this browser (same address, key "precursor.v1")
-// and offers them as the same text file the old Export produced, so nothing is stranded.
-let poems = [];
-try { const s = JSON.parse(localStorage.getItem("precursor.v1") || "null"); poems = ((s && s.poems) || []).filter(p => p.saved && p.text && p.text.trim()); } catch (e) {}
-const $ = id => document.getElementById(id);
-if (poems.length){ $("rescue").hidden = false; $("count").textContent = poems.length + (poems.length === 1 ? " poem" : " poems"); }
-else $("none").hidden = false;
-const longDate = iso => new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-function exportText(withWords){
-  const list = [...poems].sort((a, b) => (a.created || "").localeCompare(b.created || ""));
-  const parts = [`Inkiln: My poems\nExported ${longDate(new Date().toISOString())} · ${list.length} poem${list.length === 1 ? "" : "s"}`];
-  for (const p of list){
-    let head = longDate(p.created || p.updated || new Date().toISOString());
-    if (withWords && p.words) head += `\nNouns: ${p.words.nouns.join(", ")}\nVerbs: ${p.words.verbs.join(", ")}`;
-    parts.push(`${head}\n\n${p.text.trim()}`);
-  }
-  return parts.join("\n\n* * *\n\n") + "\n";
-}
-async function save(withWords){
-  const name = `Inkiln poems ${new Date().toISOString().slice(0, 10)}.txt`;
-  const file = new File([exportText(withWords)], name, { type: "text/plain" });
-  if (navigator.canShare && navigator.canShare({ files: [file] })){
-    try { await navigator.share({ files: [file] }); $("msg").textContent = "Saved. Keep it somewhere safe, such as iCloud Drive."; return; }
-    catch (e) { if (e && e.name === "AbortError") return; }
-  }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  $("msg").textContent = "Downloaded. Keep it somewhere safe, such as iCloud Drive.";
-}
-$("withWords").onclick = () => save(true);
-$("plain").onclick = () => save(false);
-</script>
 </body></html>
